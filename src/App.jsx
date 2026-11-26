@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import SearchBar from './components/SearchBar'
 import UserCard from './components/UserCard'
 import './App.css'
@@ -50,10 +50,13 @@ function App() {
   }, [])
 
   // Paieškos teksto keitimo funkcija. SearchBar ją kviečia ir įvedant,
-  // ir valant (onSearchChange('')). Optimizavimas (useCallback) – vėliau.
-  function onSearchChange(text) {
+  // ir valant (onSearchChange('')).
+  // useCallback: ta pati funkcijos nuoroda išlieka tarp perpiešimų, todėl
+  // SearchBar gauna nepasikeitusį prop. setSearchText React garantuoja
+  // esant stabiliam, tad priklausomybių sąrašas tuščias.
+  const onSearchChange = useCallback((text) => {
     setSearchText(text)
-  }
+  }, [])
 
   // Filtruojame jau įkeltus duomenis pagal vardo dalį (be didžiųjų/mažųjų
   // raidžių skirtumo). Rezultatui atskiros būsenos nereikia – jis
