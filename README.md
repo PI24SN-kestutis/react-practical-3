@@ -29,18 +29,32 @@ pirmi 10 paimti iš [JSONPlaceholder](https://jsonplaceholder.typicode.com/users
 
 ## Optimizavimas
 
-| Įrankis | Kur naudojamas |
-| --- | --- |
-| `useMemo` | `App` – filtruotas sąrašas (priklauso nuo `users` ir paieškos teksto) |
-| `useCallback` | `App` – `onSearchChange`, perduodama į `SearchBar` |
-| `React.memo` | `UserCard` – nesikartoja, jei `user` objektas nepasikeitė |
+| Įrankis | Kur naudojamas | Kodėl |
+| --- | --- | --- |
+| `useMemo` | `App` – `filteredUsers` | Filtravimas kartojamas tik pasikeitus `users` arba `searchText`. Atskiros būsenos rezultatams nėra. |
+| `useCallback` | `App` – `onSearchChange(text)` | Ta pati funkcijos nuoroda tarp atvaizdavimų; perduodama į `SearchBar`, kuris ją kviečia įvedant ir valant (`onSearchChange('')`). |
+| `React.memo` | `UserCard` | Kortelė nevykdoma iš naujo, jei gauna tą patį `user` objektą. |
+
+Svarbu: `UserCard` perduodamas **esamas** naudotojo objektas iš masyvo (`user={user}`), o ne kopija (`{ ...user }`). `React.memo` lygina nuorodas – kopija būtų naujas objektas ir kortelė būtų vykdoma kiekvieną kartą.
+
+### Kaip patikrinti
+
+Dev režime (`npm run dev`) `UserCard` išveda į konsolę `UserCard render: id vardas`.
+
+1. Įkėlus puslapį – 100 įrašų (pradinis atvaizdavimas).
+2. Įvedus raidę – naujų įrašų neturėtų atsirasti tiems naudotojams, kurie jau buvo matomi.
+3. Paspaudus „Valyti paiešką“ – išvedamos tik vėl pasirodžiusios kortelės.
+
+StrictMode režime React atvaizduoja dukart, todėl dalis eilučių konsolėje kartojasi (blankiau) – tai normalu.
 
 ## Struktūra
 
 ```
-public/users.json      duomenys
-src/App.jsx            duomenų įkėlimas, būsena, filtravimas
-src/App.css, index.css stiliai
+public/users.json              duomenys (100 naudotojų)
+src/main.jsx                   įėjimo taškas
+src/App.jsx                    įkėlimas (useEffect), būsena, filtravimas (useMemo), onSearchChange (useCallback)
+src/App.css, src/index.css     bendri stiliai
+src/components/SearchBar.jsx   valdomas paieškos laukas ir „Valyti paiešką“
+src/components/UserCard.jsx    naudotojo kortelė (React.memo)
+src/components/*.css           komponentų stiliai
 ```
-
-Struktūra bus papildyta pridedant komponentus `SearchBar` ir `UserCard`.
